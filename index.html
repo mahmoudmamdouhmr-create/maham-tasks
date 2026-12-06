@@ -170,6 +170,7 @@ const t=()=>STR[S.lang];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmtDay(iso){if(!iso)return'';const d=new Date(iso+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString(t().locale,{day:'numeric',month:'long'});}
+function fmtDT(iso){if(!iso)return'';const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(t().locale,{day:'numeric',month:'long',timeZone:'Asia/Riyadh'})+' · '+d.toLocaleTimeString(t().locale,{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Riyadh'});}
 function dur(a,b){if(!a||!b)return'';const days=Math.round((new Date(b)-new Date(a))/864e5);const T=t();if(days<=0)return T.sameDay;if(days===1)return T.oneDay;if(days===2)return T.twoDays;return T.inDays(days.toLocaleString(T.locale));}
 function parseSubs(r){try{const v=typeof r==='string'?JSON.parse(r||'[]'):(r||[]);return Array.isArray(v)?v:[];}catch{return[];}}
 function progOf(i){const s=parseSubs(i.subs);if(s.length)return Math.round(s.filter(x=>x.done).length/s.length*100);return Math.max(0,Math.min(100,Math.round(i.progress||0)));}
@@ -207,7 +208,7 @@ async function push(){
     const gone=remote.filter(r=>!ids.includes(r.id)).map(r=>r.id);
     for(const id of gone)await api('DELETE','?id=eq.'+encodeURIComponent(id));
     for(const i of S.tasks){
-      const row={id:i.id,collection:i.collection,title:i.title||null,detail:i.detail||null,status:i.status||'planned',done:!!i.done,created:i.created||null,completed:i.completed||null,recurring:i.recurring||null,streak:i.streak??null,progress:i.progress??null,notes:i.notes||null,subs:parseSubs(i.subs),updated_at:new Date().toISOString()};
+      const row={id:i.id,collection:i.collection,title:i.title||null,detail:i.detail||null,status:i.status||'planned',done:!!i.done,created:i.created||null,completed:i.completed||null,started_at:i.started_at||null,completed_at:i.completed_at||null,recurring:i.recurring||null,streak:i.streak??null,progress:i.progress??null,notes:i.notes||null,subs:parseSubs(i.subs),updated_at:new Date().toISOString()};
       await api('POST','',row===null?null:{...row});
       // upsert via POST with Prefer resolution
     }
@@ -226,7 +227,7 @@ async function push2(){
     const ids=S.tasks.map(i=>i.id);
     const remote=await api('GET','?select=id');
     for(const r of remote)if(!ids.includes(r.id))await api('DELETE','?id=eq.'+encodeURIComponent(r.id));
-    for(const i of S.tasks)await apiUpsert({id:i.id,collection:i.collection,title:i.title||null,detail:i.detail||null,status:i.status||'planned',done:!!i.done,created:i.created||null,completed:i.completed||null,recurring:i.recurring||null,streak:i.streak??null,progress:i.progress??null,notes:i.notes||null,subs:parseSubs(i.subs),updated_at:new Date().toISOString()});
+    for(const i of S.tasks)await apiUpsert({id:i.id,collection:i.collection,title:i.title||null,detail:i.detail||null,status:i.status||'planned',done:!!i.done,created:i.created||null,completed:i.completed||null,started_at:i.started_at||null,completed_at:i.completed_at||null,recurring:i.recurring||null,streak:i.streak??null,progress:i.progress??null,notes:i.notes||null,subs:parseSubs(i.subs),updated_at:new Date().toISOString()});
     S.online=true;S.dirty=false;saveCache();
   }catch(e){S.online=false;}
   renderStatus();
@@ -256,11 +257,12 @@ function mut(id,props){const i=S.tasks.find(x=>x.id===id);if(!i)return;Object.as
 function moveTo(item,target){
   const today=todayISO();
   if(target==='done'){
-    if(item.recurring){const y=new Date();y.setDate(y.getDate()-1);const yISO=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');mut(item.id,{done:true,completed:today,streak:item.completed===yISO?(item.streak||0)+1:1});}
-    else mut(item.id,{done:true,completed:today});
+    const now=new Date().toISOString();
+    if(item.recurring){const y=new Date();y.setDate(y.getDate()-1);const yISO=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');mut(item.id,{done:true,completed:today,completed_at:now,streak:item.completed===yISO?(item.streak||0)+1:1});}
+    else mut(item.id,{done:true,completed:today,completed_at:now});
     return;
   }
-  const props={status:target,done:null,completed:null};
+  const props={status:target,done:null,completed:null,completed_at:null,started_at:target==='active'?new Date().toISOString():null};
   if(item.recurring&&item.done===true&&item.completed===today)props.streak=Math.max(0,(item.streak||1)-1);
   mut(item.id,props);
 }
@@ -287,8 +289,13 @@ function taskHTML(item){
   else if(ttl&&subj)line=`<b>${esc(ttl)}</b> — ${esc(subj)}`;
   else line=`<b>${esc(ttl||subj)}</b>`;
   let dates='';
-  if(done&&(item.created||item.completed))dates=`<span class="dates">${item.created?T.started+' '+fmtDay(item.created):''}${item.created&&item.completed?' · ':''}${item.completed?T.finished+' '+fmtDay(item.completed):''}${dur(item.created,item.completed)?' · '+dur(item.created,item.completed):''}</span>`;
-  else if(item.recurring)dates=`<span class="dates">${item.completed?T.lastDone+' '+fmtDay(item.completed):(item.created?T.added+' '+fmtDay(item.created):'')}${(item.streak||0)>0?' · '+(item.streak<=1?T.streak1:item.streak===2?T.streak2:T.streakN(String(item.streak))):''}</span>`;
+  if(done&&(item.created||item.completed||item.started_at||item.completed_at)){
+    const sStr=item.started_at?T.started+' '+fmtDT(item.started_at):(item.created?T.started+' '+fmtDay(item.created):'');
+    const fStr=item.completed_at?T.finished+' '+fmtDT(item.completed_at):(item.completed?T.finished+' '+fmtDay(item.completed):'');
+    dates=`<span class="dates">${sStr}${sStr&&fStr?' · ':''}${fStr}${dur(item.created,item.completed)?' · '+dur(item.created,item.completed):''}</span>`;
+  }
+  else if(item.recurring)dates=`<span class="dates">${item.completed?(T.lastDone+' '+(item.completed_at?fmtDT(item.completed_at):fmtDay(item.completed))):(item.created?T.added+' '+fmtDay(item.created):'')}${(item.streak||0)>0?' · '+(item.streak<=1?T.streak1:item.streak===2?T.streak2:T.streakN(String(item.streak))):''}</span>`;
+  else if(item.started_at)dates=`<span class="dates">${T.started} ${fmtDT(item.started_at)}</span>`;
   else if(item.created)dates=`<span class="dates">${T.added} ${fmtDay(item.created)}</span>`;
   let det='';
   if(open){
@@ -365,15 +372,15 @@ function applyPrefs(){
 function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 function doExport(kind){
   const T=t();
-  const rows=S.tasks.filter(i=>i.collection===S.coll).map(i=>({title:i.title||'',detail:i.detail||'',status:T.cols[statusOf(i)],created:i.created||'',completed:i.completed||'',progress:progOf(i)+'%',notes:i.notes||''}));
+  const rows=S.tasks.filter(i=>i.collection===S.coll).map(i=>({title:i.title||'',detail:i.detail||'',status:T.cols[statusOf(i)],created:i.started_at?fmtDT(i.started_at):(i.created||''),completed:i.completed_at?fmtDT(i.completed_at):(i.completed||''),progress:progOf(i)+'%',notes:i.notes||''}));
   const name='tasks-'+S.coll+'-'+todayISO();
   if(kind==='print'){window.print();return;}
   if(kind==='excel'){
-    const head=['Task','Subject','Status','Added','Done','Progress','Notes'];
+    const head=['Task','Subject','Status','Started','Finished','Progress','Notes'];
     const csv='﻿'+[head.join(','),...rows.map(r=>[r.title,r.detail,r.status,r.created,r.completed,r.progress,r.notes].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\r\n');
     dl(name+'.csv',csv,'text/csv;charset=utf-8');
   }else{
-    const html='<html dir="'+(S.lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"></head><body><h2>'+T.title+' — '+T[S.coll]+'</h2><table border="1" cellspacing="0" cellpadding="6">'+['<tr><th>Task</th><th>Subject</th><th>Status</th><th>Added</th><th>Done</th><th>Progress</th></tr>',...rows.map(r=>'<tr><td>'+esc(r.title)+'</td><td>'+esc(r.detail)+'</td><td>'+esc(r.status)+'</td><td>'+r.created+'</td><td>'+r.completed+'</td><td>'+r.progress+'</td></tr>')].join('')+'</table></body></html>';
+    const html='<html dir="'+(S.lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"></head><body><h2>'+T.title+' — '+T[S.coll]+'</h2><table border="1" cellspacing="0" cellpadding="6">'+['<tr><th>Task</th><th>Subject</th><th>Status</th><th>Started</th><th>Finished</th><th>Progress</th></tr>',...rows.map(r=>'<tr><td>'+esc(r.title)+'</td><td>'+esc(r.detail)+'</td><td>'+esc(r.status)+'</td><td>'+r.created+'</td><td>'+r.completed+'</td><td>'+r.progress+'</td></tr>')].join('')+'</table></body></html>';
     dl(name+'.doc',html,'application/msword');
   }
   toast(T.exported);
