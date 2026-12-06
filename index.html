@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>مهامي | My Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--card:#ffffff;--ink:#17202a;--mut:#64748b;--line:#e5e9ef;--brand:#0f766e;--brand2:#14b8a6;--ok:#0f8a5f;--okb:#e0f5ec;--warn:#b45309;--bad:#c4314b;--badb:#fde4e9;--sh:0 1px 3px rgba(15,23,42,.08);--r:14px}
+html[data-theme=dark]{--bg:#10151b;--card:#1a212b;--ink:#e8edf3;--mut:#8b98a9;--line:#2a3340;--brand:#2dd4bf;--brand2:#5eead4;--okb:#0d3325;--badb:#3d1420;--sh:0 1px 3px rgba(0,0,0,.4)}
+html[data-bg=sand]{--bg:#f3ecdf}html[data-theme=dark][data-bg=sand]{--bg:#1b1813}
+html[data-bg=mint]{--bg:#e2f0e7}html[data-theme=dark][data-bg=mint]{--bg:#121a16}
+html[data-bg=sky]{--bg:#e0e9f4}html[data-theme=dark][data-bg=sky]{--bg:#121822}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .25s}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;box-shadow:var(--sh)}
+h1{font-size:22px;font-weight:700}
+.sub{color:var(--mut);font-size:13px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;font-size:13px;transition:.15s}
+button:hover{border-color:var(--brand)}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.pri:hover{background:var(--brand2)}
+button.danger{color:var(--bad)}
+.swatches{display:flex;gap:6px}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0}
+.swatch.on{border-color:var(--brand)}
+nav.tabs{display:flex;gap:8px;margin:14px 0}
+nav.tabs button{flex:1;padding:10px;font-size:15px;font-weight:600;background:transparent}
+nav.tabs button.on{background:var(--card);border-color:var(--brand);color:var(--brand);box-shadow:var(--sh)}
+.addbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.addbar input[type=text]{flex:1;min-width:160px}
+input,textarea,select{font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+input:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand)}
+label.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}
+label.chk input{width:auto}
+</style>
+<style>
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:color-mix(in srgb,var(--card) 60%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-height:120px}
+.col h2{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;padding:2px 4px 10px}
+.col h2 .n{background:var(--line);border-radius:20px;padding:0 9px;font-size:12px;color:var(--ink)}
+.task{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh)}
+.task.done{opacity:.75}
+.thead{display:flex;align-items:flex-start;gap:8px}
+.thead .txt{flex:1;cursor:pointer;line-height:1.5;font-size:14px}
+.thead .txt b{font-weight:600}
+.chkbtn{width:22px;height:22px;border-radius:7px;border:2px solid var(--brand);background:transparent;padding:0;display:grid;place-items:center;color:#fff;flex:none;margin-top:2px}
+.chkbtn.on{background:var(--brand)}
+.badge{font-size:10px;background:var(--okb);color:var(--ok);border-radius:6px;padding:1px 6px;font-weight:600;margin-inline-end:4px}
+.dates{display:block;font-size:11px;color:var(--mut);margin-top:3px}
+.bar{height:6px;background:var(--line);border-radius:6px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:6px;transition:width .3s}
+.meta{font-size:11px;color:var(--mut);margin-top:6px}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.actions button{font-size:12px;padding:5px 9px}
+.details{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.sec{font-size:12px;font-weight:600;color:var(--mut);display:block;margin:8px 0 4px}
+.subs .row{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.subs .row.done span{text-decoration:line-through;color:var(--mut)}
+.subs input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
+.subadd{display:flex;gap:6px;margin-top:6px}
+.subadd button{flex:none}
+textarea{resize:vertical;min-height:56px}
+.overlay{position:fixed;inset:0;background:rgba(10,15,20,.45);display:grid;place-items:center;z-index:50;padding:20px}
+.dialog{background:var(--card);border-radius:16px;padding:20px;max-width:340px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);text-align:center}
+.dialog p{font-size:14px;line-height:1.7;margin-bottom:16px}
+.dialog .row{display:flex;gap:8px;justify-content:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;font-size:13px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.empty{color:var(--mut);font-size:12px;text-align:center;padding:14px 4px}
+.statusline{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
+.statusline b{color:var(--ok)}
+.statusline.off b{color:var(--warn)}
+.tabnav{display:none}
+@media (max-width:760px){
+  .cols{grid-template-columns:1fr}
+  .col{display:none}
+  .col.show{display:block}
+  .tabnav{display:flex;gap:6px;margin-bottom:10px}
+  .tabnav button{flex:1;font-size:13px;padding:8px 4px}
+  .tabnav button.on{background:var(--card);border-color:var(--brand);color:var(--brand);font-weight:600}
+  h1{font-size:19px}
+}
+.editbox{display:grid;gap:8px;margin-top:8px}
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate .box{background:var(--card);border-radius:20px;padding:32px 28px;max-width:360px;width:100%;text-align:center;box-shadow:var(--sh)}
+.gate h1{margin:12px 0 6px}
+.gate p{color:var(--mut);font-size:13px;margin-bottom:16px;line-height:1.7}
+.gate input{text-align:center;font-size:22px;letter-spacing:8px;font-weight:700}
+.gate button{width:100%;margin-top:12px;padding:11px;font-size:15px}
+.gate .err{color:var(--bad);font-size:12px;margin-top:8px;min-height:16px}
+.exportmenu{position:relative}
+.menu{position:absolute;top:36px;inset-inline-end:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);min-width:150px;z-index:40;overflow:hidden}
+.menu button{display:block;width:100%;border:0;border-radius:0;text-align:start;padding:10px 14px}
+.menu button:hover{background:var(--line)}
+@media print{
+  body{background:#fff;color:#000}
+  .toolbar,nav.tabs,.addbar,.tabnav,.actions,.exportmenu,.statusline,.subadd,.editbox{display:none!important}
+  .cols{grid-template-columns:1fr 1fr 1fr}
+  .col{display:block!important;border:1px solid #ccc}
+  .task{box-shadow:none;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" hidden>
+  <div class="box">
+    <div class="logo" style="margin:0 auto">م</div>
+    <h1>مهامي</h1>
+    <p data-i="gateSub">Enter the access code to open your board</p>
+    <input id="gateIn" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
+    <button class="pri" id="gateBtn" data-i="gateBtn">Open</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
+<header class="top">
+  <div class="brand"><div class="logo">م</div><div><h1 data-i="title">مهامي</h1><div class="sub" data-i="subtitle">لوحة مهام محمود</div></div></div>
+  <div class="toolbar">
+    <div class="exportmenu">
+      <button id="expBtn" data-i="export">تصدير</button>
+      <div class="menu" id="expMenu" hidden>
+        <button data-exp="excel" data-i="expExcel">Excel (CSV)</button>
+        <button data-exp="print" data-i="expPdf">PDF / طباعة</button>
+        <button data-exp="word" data-i="expWord">Word</button>
+      </div>
+    </div>
+    <button id="langBtn">English</button>
+    <button id="themeBtn" data-i="dark">ليلي</button>
+    <div class="swatches" id="swatches"></div>
+  </div>
+</header>
+<nav class="tabs">
+  <button id="tabWork" class="on" data-i="work">شغل</button>
+  <button id="tabPersonal" data-i="personal">شخصي</button>
+</nav>
+<div class="addbar">
+  <input type="text" id="newTitle" data-ip="newTitlePh">
+  <input type="text" id="newDetail" data-ip="newDetailPh">
+  <label class="chk"><input type="checkbox" id="newRec"><span data-i="daily">يومية</span></label>
+  <button class="pri" id="addBtn" data-i="add">ضيف</button>
+</div>
+<div class="tabnav" id="tabnav"></div>
+<div class="cols" id="cols"></div>
+<div class="statusline" id="statusline"></div>
+</div>
+<div id="overlayHost"></div>
+<div id="toastHost"></div>
+<script>
+const SUPA_URL='https://bxjqmddqlikmhgazrdnl.supabase.co';
+const SUPA_KEY='sb_publishable_GeDe_wNkDVri3lnaZFNg7A_uUCVXHq_';
+const STR={
+ar:{title:'مهامي',subtitle:'لوحة مهام محمود',work:'شغل',personal:'شخصي',add:'ضيف',daily:'يومية',dark:'ليلي',light:'نهاري',export:'تصدير',expExcel:'Excel (CSV)',expPdf:'PDF / طباعة',expWord:'Word',newTitlePh:'عنوان المهمة…',newDetailPh:'الموضوع (اختياري)…',cols:{planned:'المهام',active:'جارية',done:'تم إنجازها'},hints:{planned:'مفيش مهام هنا.',active:'مفيش مهام شغالة.',done:'لسه مفيش حاجة خلصت.'},gateSub:'اكتب كود الدخول عشان تفتح لوحتك',gateBtn:'افتح',gateErr:'الكود غلط أو مفيش نت، جرّب تاني',save:'حفظ',cancel:'إلغاء',edit:'عدّل',del:'امسح',toActive:'لجارية',toTasks:'للمهام',confirmDone:'خلصت المهمة دي؟ هتنقل لـ «تم إنجازها».',confirmDoneBtn:'أيوه، خلصت',confirmStart:'نقل المهمة لـ «جارية»؟',confirmBack:'رجّعها؟ تاريخ الإنجاز هيتمسح.',confirmDel:'متأكد إنك عايز تمسح المهمة دي؟ مش هتقدر ترجعها.',confirmDelBtn:'امسحها',moveBtn:'انقلها',added:'اتضافت',started:'بدأت',finished:'خلصت',sameDay:'في نفس اليوم',oneDay:'في يوم واحد',twoDays:'في يومين',inDays:n=>'في '+n+' أيام',dailyBadge:'يومية',lastDone:'آخر مرة',streak1:'يوم',streak2:'يومين',streakN:n=>n+' أيام',details:'تفاصيل',progress:'نسبة الإنجاز',notes:'ملاحظات',notesPh:'اكتب ملاحظة…',subs:'البنود',subPh:'أضف بندًا…',addSub:'إضافة',autoProg:'محسوبة من البنود',expandAll:'افتح الكل',collapseAll:'اقفل الكل',syncOk:'متزامن',syncOff:'أوفلاين — هيتزامن لما النت يرجع',syncing:'بيحفظ…',saved:'اتحفظت',exported:'اتصدّرت',editTask:'عدّل المهمة',subject:'الموضوع',searchPh:'دوّر…',locale:'ar-EG'},
+en:{title:'My Tasks',subtitle:"Mahmoud's board",work:'Work',personal:'Personal',add:'Add',daily:'Daily',dark:'Dark',light:'Light',export:'Export',expExcel:'Excel (CSV)',expPdf:'PDF / Print',expWord:'Word',newTitlePh:'Task title…',newDetailPh:'Subject (optional)…',cols:{planned:'Tasks',active:'Active',done:'Done'},hints:{planned:'No tasks here yet.',active:'Nothing active right now.',done:'Nothing done yet.'},gateSub:'Enter the access code to open your board',gateBtn:'Open',gateErr:'Wrong code or no connection, try again',save:'Save',cancel:'Cancel',edit:'Edit',del:'Delete',toActive:'To Active',toTasks:'To Tasks',confirmDone:'Done with this task? It moves to Done.',confirmDoneBtn:'Yes, done',confirmStart:'Move this task to Active?',confirmBack:'Move it back? The completion date will be cleared.',confirmDel:'Sure you want to delete this task? You cannot get it back.',confirmDelBtn:'Delete',moveBtn:'Move it',added:'Added',started:'Started',finished:'Done',sameDay:'same day',oneDay:'in 1 day',twoDays:'in 2 days',inDays:n=>'in '+n+' days',dailyBadge:'Daily',lastDone:'Last done',streak1:'1 day',streak2:'2 days',streakN:n=>n+' days',details:'Details',progress:'Progress',notes:'Notes',notesPh:'Write a note…',subs:'Items',subPh:'Add an item…',addSub:'Add',autoProg:'Calculated from items',expandAll:'Expand all',collapseAll:'Collapse all',syncOk:'Synced',syncOff:'Offline — will sync when back',syncing:'Saving…',saved:'Saved',exported:'Exported',editTask:'Edit task',subject:'Subject',searchPh:'Search…',locale:'en-GB'}};
+const $=s=>document.querySelector(s);
+let S={lang:localStorage.getItem('mh-lang')||'ar',theme:localStorage.getItem('mh-theme')||'light',bg:localStorage.getItem('mh-bg')||'',coll:'work',tab:'planned',tasks:[],search:'',open:{},online:false,dirty:false};
+const t=()=>STR[S.lang];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDay(iso){if(!iso)return'';const d=new Date(iso+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString(t().locale,{day:'numeric',month:'long'});}
+function dur(a,b){if(!a||!b)return'';const days=Math.round((new Date(b)-new Date(a))/864e5);const T=t();if(days<=0)return T.sameDay;if(days===1)return T.oneDay;if(days===2)return T.twoDays;return T.inDays(days.toLocaleString(T.locale));}
+function parseSubs(r){try{const v=typeof r==='string'?JSON.parse(r||'[]'):(r||[]);return Array.isArray(v)?v:[];}catch{return[];}}
+function progOf(i){const s=parseSubs(i.subs);if(s.length)return Math.round(s.filter(x=>x.done).length/s.length*100);return Math.max(0,Math.min(100,Math.round(i.progress||0)));}
+function effDone(i){if(i.done!==true)return false;if(i.recurring)return i.completed===todayISO();return true;}
+function statusOf(i){return effDone(i)?'done':(i.status==='active'?'active':'planned');}
+</script>
+<script>
+// ---------- sync layer ----------
+const KEY=()=>localStorage.getItem('mh-code')||'';
+async function api(method,query,body){
+  const r=await fetch(SUPA_URL+'/rest/v1/board_tasks'+(query||''),{method,headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'x-board-key':KEY(),'Content-Type':'application/json','Prefer':method==='GET'?'':'return=minimal'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401||r.status===403)throw new Error('auth');
+  if(!r.ok)throw new Error('http '+r.status);
+  if(method==='GET')return r.json();
+}
+async function loadRemote(){
+  const rows=await api('GET','?select=*');
+  S.tasks=rows.map(r=>({...r,subs:r.subs?JSON.stringify(r.subs):null}));
+  S.online=true;S.dirty=false;saveCache();
+}
+function saveCache(){localStorage.setItem('mh-tasks',JSON.stringify(S.tasks));}
+function loadCache(){try{S.tasks=JSON.parse(localStorage.getItem('mh-tasks')||'[]');}catch{S.tasks=[];}}
+let syncTimer=null;
+function queueSync(){
+  S.dirty=true;saveCache();renderStatus();
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(push,600);
+}
+async function push(){
+  if(!S.dirty)return;
+  try{
+    // full reconcile: delete ids not present, upsert the rest
+    const ids=S.tasks.map(i=>i.id);
+    const remote=await api('GET','?select=id');
+    const gone=remote.filter(r=>!ids.includes(r.id)).map(r=>r.id);
+    for(const id of gone)await api('DELETE','?id=eq.'+encodeURIComponent(id));
+    for(const i of S.tasks){
+      const row={id:i.id,collection:i.collection,title:i.title||null,detail:i.detail||null,status:i.status||'planned',done:!!i.done,created:i.created||null,completed:i.completed||null,recurring:i.recurring||null,streak:i.streak??null,progress:i.progress??null,notes:i.notes||null,subs:parseSubs(i.subs),updated_at:new Date().toISOString()};
+      await api('POST','',row===null?null:{...row});
+      // upsert via POST with Prefer resolution
+    }
+    S.online=true;S.dirty=false;saveCache();
+  }catch(e){S.online=false;}
+  renderStatus();
+}
+// use upsert (POST with resolution=merge-duplicates)
+async function apiUpsert(row){
+  const r=await fetch(SUPA_URL+'/rest/v1/board_tasks',{method:'POST',headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'x-board-key':KEY(),'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});
+  if(!r.ok)throw new Error('upsert '+r.status);
+}
+async function push2(){
+  if(!S.dirty)return;
+  try{
+    const ids=S.tasks.map(i=>i.id);
+    const remote=await api('GET','?select=id');
+    for(const r of remote)if(!ids.includes(r.id))await api('DELETE','?id=eq.'+encodeURIComponent(r.id));
+    for(const i of S.tasks)await apiUpsert({id:i.id,collection:i.collection,title:i.title||null,detail:i.detail||null,status:i.status||'planned',done:!!i.done,created:i.created||null,completed:i.completed||null,recurring:i.recurring||null,streak:i.streak??null,progress:i.progress??null,notes:i.notes||null,subs:parseSubs(i.subs),updated_at:new Date().toISOString()});
+    S.online=true;S.dirty=false;saveCache();
+  }catch(e){S.online=false;}
+  renderStatus();
+}
+push=push2;
+function renderStatus(){
+  const el=$('#statusline');const T=t();
+  el.className='statusline'+(S.online?'':' off');
+  el.innerHTML=S.dirty?esc(T.syncing):(S.online?'<b>●</b> '+esc(T.syncOk):'<b>●</b> '+esc(T.syncOff));
+}
+setInterval(async()=>{if(S.dirty){push();}else{try{await loadRemote();render();}catch(e){S.online=false;renderStatus();}}},30000);
+document.addEventListener('visibilitychange',async()=>{if(!document.visibilityState||document.visibilityState==='visible'){try{await loadRemote();render();}catch(e){}}});
+</script>
+<script>
+// ---------- dialogs & toast ----------
+function confirmDlg(msg,label,danger,run){
+  const h=$('#overlayHost');
+  h.innerHTML=`<div class="overlay"><div class="dialog" role="alertdialog" aria-modal="true"><p>${esc(msg)}</p><div class="row"><button class="pri ${danger?'danger':''}" id="cfYes">${esc(label)}</button><button id="cfNo">${esc(t().cancel)}</button></div></div></div>`;
+  h.firstElementChild.addEventListener('click',e=>{if(e.target.classList.contains('overlay'))h.innerHTML='';});
+  $('#cfNo').onclick=()=>h.innerHTML='';
+  $('#cfYes').onclick=()=>{h.innerHTML='';run();};
+}
+let toastT=null;
+function toast(msg){const h=$('#toastHost');h.innerHTML=`<div class="toast">${esc(msg)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>h.innerHTML='',2600);}
+// ---------- mutations ----------
+function mut(id,props){const i=S.tasks.find(x=>x.id===id);if(!i)return;Object.assign(i,props);Object.keys(props).forEach(k=>props[k]===null&&delete i[k]);queueSync();render();}
+function moveTo(item,target){
+  const today=todayISO();
+  if(target==='done'){
+    if(item.recurring){const y=new Date();y.setDate(y.getDate()-1);const yISO=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');mut(item.id,{done:true,completed:today,streak:item.completed===yISO?(item.streak||0)+1:1});}
+    else mut(item.id,{done:true,completed:today});
+    return;
+  }
+  const props={status:target,done:null,completed:null};
+  if(item.recurring&&item.done===true&&item.completed===today)props.streak=Math.max(0,(item.streak||1)-1);
+  mut(item.id,props);
+}
+function askMove(item,target){
+  const T=t();const done=effDone(item);
+  const msg=target==='done'?T.confirmDone:(done?T.confirmBack:T.confirmStart);
+  confirmDlg(msg,target==='done'?T.confirmDoneBtn:T.moveBtn,false,()=>moveTo(item,target));
+}
+function addTask(){
+  const ttl=$('#newTitle').value.trim(),subj=$('#newDetail').value.trim(),rec=$('#newRec').checked;
+  if(!ttl&&!subj)return;
+  S.tasks.push({id:'item-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),collection:S.coll,title:ttl||subj.split(/\s+/).slice(0,3).join(' '),detail:subj||null,status:'planned',created:todayISO(),recurring:rec||null,streak:rec?0:null});
+  $('#newTitle').value='';$('#newDetail').value='';$('#newRec').checked=false;
+  queueSync();render();toast(t().saved);
+}
+function saveSubs(item,subs){mut(item.id,{subs:subs.length?JSON.stringify(subs):null});}
+// ---------- render ----------
+function taskHTML(item){
+  const T=t();const done=effDone(item);const cur=statusOf(item);const open=S.open[item.id];
+  const subs=parseSubs(item.subs);const pr=progOf(item);
+  const ttl=(item.title||'').trim(),subj=(item.detail||'').trim();
+  let line;
+  if(ttl&&subj.startsWith(ttl))line=`<b>${esc(ttl)}</b>${esc(subj.slice(ttl.length))}`;
+  else if(ttl&&subj)line=`<b>${esc(ttl)}</b> — ${esc(subj)}`;
+  else line=`<b>${esc(ttl||subj)}</b>`;
+  let dates='';
+  if(done&&(item.created||item.completed))dates=`<span class="dates">${item.created?T.started+' '+fmtDay(item.created):''}${item.created&&item.completed?' · ':''}${item.completed?T.finished+' '+fmtDay(item.completed):''}${dur(item.created,item.completed)?' · '+dur(item.created,item.completed):''}</span>`;
+  else if(item.recurring)dates=`<span class="dates">${item.completed?T.lastDone+' '+fmtDay(item.completed):(item.created?T.added+' '+fmtDay(item.created):'')}${(item.streak||0)>0?' · '+(item.streak<=1?T.streak1:item.streak===2?T.streak2:T.streakN(String(item.streak))):''}</span>`;
+  else if(item.created)dates=`<span class="dates">${T.added} ${fmtDay(item.created)}</span>`;
+  let det='';
+  if(open){
+    let subsH='';
+    if(subs.length||true){
+      subsH=`<div class="subs">${subs.map(s=>`<div class="row ${s.done?'done':''}"><input type="checkbox" data-sub="${item.id}|${s.id}" ${s.done?'checked':''}><span>${esc(s.text)}</span><button class="danger" data-subdel="${item.id}|${s.id}" style="padding:0 7px;font-size:14px">×</button></div>`).join('')}<div class="subadd"><input type="text" data-subin="${item.id}" placeholder="${esc(T.subPh)}"><button data-subadd="${item.id}">${esc(T.addSub)}</button></div></div>`;
+    }
+    const slider=subs.length?`<span class="meta">${esc(T.autoProg)}</span>`:`<input type="range" min="0" max="100" step="5" value="${pr}" data-prog="${item.id}">`;
+    det=`<div class="details">
+      ${dates}
+      <span class="sec">${esc(T.progress)} · ${pr.toLocaleString(T.locale)}%</span>
+      <div class="bar"><i style="width:${pr}%"></i></div>${slider}
+      <span class="sec">${esc(T.subs)}</span>${subsH}
+      <span class="sec">${esc(T.notes)}</span>
+      <textarea data-notes="${item.id}" placeholder="${esc(T.notesPh)}">${esc(item.notes||'')}</textarea>
+      <div class="actions">
+        ${cur!=='active'&&cur!=='done'?`<button data-mv="${item.id}|active">${esc(T.toActive)}</button>`:''}
+        ${cur==='active'?`<button data-mv="${item.id}|planned">${esc(T.toTasks)}</button>`:''}
+        ${cur==='done'?`<button data-mv="${item.id}|active">${esc(T.toActive)}</button><button data-mv="${item.id}|planned">${esc(T.toTasks)}</button>`:''}
+        <button data-edit="${item.id}">${esc(T.edit)}</button>
+        <button class="danger" data-del="${item.id}">${esc(T.del)}</button>
+      </div>
+      <div class="editbox" data-editbox="${item.id}" hidden>
+        <input type="text" data-etitle="${item.id}" value="${esc(item.title||'')}" placeholder="${esc(T.editTask)}">
+        <input type="text" data-edetail="${item.id}" value="${esc(item.detail||'')}" placeholder="${esc(T.subject)}">
+        <label class="chk"><input type="checkbox" data-erec="${item.id}" ${item.recurring?'checked':''}><span>${esc(T.daily)}</span></label>
+        <div class="actions"><button class="pri" data-esave="${item.id}">${esc(T.save)}</button></div>
+      </div>
+    </div>`;
+  }
+  return `<div class="task ${done?'done':''}" data-id="${item.id}">
+    <div class="thead">
+      <button class="chkbtn ${done?'on':''}" data-check="${item.id}">${done?'✓':''}</button>
+      <div class="txt" data-toggle="${item.id}">${item.recurring?`<span class="badge">${esc(T.dailyBadge)}</span>`:''}${line}${(!open&&dates)?dates:''}</div>
+      <button data-toggle="${item.id}" style="border:0;background:none;padding:4px">${open?'▾':'▸'}</button>
+    </div>
+    ${open&&(pr>0||subs.length)?`<div class="bar"><i style="width:${pr}%"></i></div>`:''}
+    ${det}
+  </div>`;
+}
+function render(){
+  const T=t();const cols=['planned','active','done'];
+  const items=S.tasks.filter(i=>i.collection===S.coll).filter(i=>{
+    if(!S.search)return true;const q=S.search.toLowerCase();
+    return (i.title||'').toLowerCase().includes(q)||(i.detail||'').toLowerCase().includes(q);
+  });
+  const byCol={planned:items.filter(i=>statusOf(i)==='planned'),active:items.filter(i=>statusOf(i)==='active'),done:items.filter(i=>statusOf(i)==='done')};
+  $('#cols').innerHTML=cols.map(c=>`<section class="col ${S.tab===c?'show':''}" data-col="${c}"><h2>${T.cols[c]}<span class="n">${byCol[c].length.toLocaleString(T.locale)}</span></h2>${byCol[c].length?byCol[c].map(taskHTML).join(''):`<p class="empty">${T.hints[c]}</p>`}</section>`).join('');
+  $('#tabnav').innerHTML=cols.map(c=>`<button class="${S.tab===c?'on':''}" data-tabnav="${c}">${T.cols[c]} · ${byCol[c].length.toLocaleString(T.locale)}</button>`).join('');
+  $('#tabWork').className=S.coll==='work'?'on':'';
+  $('#tabPersonal').className=S.coll==='personal'?'on':'';
+  renderStatus();
+}
+function applyI18n(){
+  const T=t();
+  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(e=>{const k=e.dataset.i;if(T[k])e.textContent=T[k];});
+  document.querySelectorAll('[data-ip]').forEach(e=>{const k=e.dataset.ip;if(T[k])e.placeholder=T[k];});
+  $('#themeBtn').textContent=S.theme==='dark'?T.light:T.dark;
+  $('#langBtn').textContent=S.lang==='ar'?'English':'عربي';
+}
+function applyPrefs(){
+  document.documentElement.dataset.theme=S.theme;
+  document.documentElement.dataset.bg=S.bg||'';
+  const BGS=[{id:'',c:'#f4f6f8',cd:'#10151b'},{id:'sand',c:'#f3ecdf',cd:'#1b1813'},{id:'mint',c:'#e2f0e7',cd:'#121a16'},{id:'sky',c:'#e0e9f4',cd:'#121822'}];
+  $('#swatches').innerHTML=BGS.map(b=>`<button class="swatch ${S.bg===b.id?'on':''}" data-bg="${b.id}" style="background:${S.theme==='dark'?b.cd:b.c}"></button>`).join('');
+}
+// ---------- export ----------
+function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function doExport(kind){
+  const T=t();
+  const rows=S.tasks.filter(i=>i.collection===S.coll).map(i=>({title:i.title||'',detail:i.detail||'',status:T.cols[statusOf(i)],created:i.created||'',completed:i.completed||'',progress:progOf(i)+'%',notes:i.notes||''}));
+  const name='tasks-'+S.coll+'-'+todayISO();
+  if(kind==='print'){window.print();return;}
+  if(kind==='excel'){
+    const head=['Task','Subject','Status','Added','Done','Progress','Notes'];
+    const csv='﻿'+[head.join(','),...rows.map(r=>[r.title,r.detail,r.status,r.created,r.completed,r.progress,r.notes].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\r\n');
+    dl(name+'.csv',csv,'text/csv;charset=utf-8');
+  }else{
+    const html='<html dir="'+(S.lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"></head><body><h2>'+T.title+' — '+T[S.coll]+'</h2><table border="1" cellspacing="0" cellpadding="6">'+['<tr><th>Task</th><th>Subject</th><th>Status</th><th>Added</th><th>Done</th><th>Progress</th></tr>',...rows.map(r=>'<tr><td>'+esc(r.title)+'</td><td>'+esc(r.detail)+'</td><td>'+esc(r.status)+'</td><td>'+r.created+'</td><td>'+r.completed+'</td><td>'+r.progress+'</td></tr>')].join('')+'</table></body></html>';
+    dl(name+'.doc',html,'application/msword');
+  }
+  toast(T.exported);
+}
+// ---------- events ----------
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-check],[data-toggle],[data-mv],[data-del],[data-edit],[data-esave],[data-subadd],[data-subdel],[data-sub],[data-bg],[data-tabnav],[data-exp]');
+  if(!el)return;
+  const d=el.dataset;
+  if(d.bg!==undefined){S.bg=d.bg;localStorage.setItem('mh-bg',S.bg);applyPrefs();return;}
+  if(d.tabnav){S.tab=d.tabnav;render();return;}
+  if(d.exp){$('#expMenu').hidden=true;doExport(d.exp);return;}
+  if(d.check){const it=S.tasks.find(x=>x.id===d.check);if(it)askMove(it,effDone(it)?'planned':'done');return;}
+  if(d.toggle){S.open[d.toggle]=!S.open[d.toggle];render();return;}
+  if(d.mv){const[id,c]=d.mv.split('|');const it=S.tasks.find(x=>x.id===id);if(it)askMove(it,c);return;}
+  if(d.del){const it=S.tasks.find(x=>x.id===d.del);confirmDlg(t().confirmDel,t().confirmDelBtn,true,()=>{S.tasks=S.tasks.filter(x=>x.id!==d.del);queueSync();render();});return;}
+  if(d.edit){const box=document.querySelector(`[data-editbox="${d.edit}"]`);if(box)box.hidden=!box.hidden;return;}
+  if(d.esave){const id=d.esave;const ttl=document.querySelector(`[data-etitle="${id}"]`).value.trim();const det=document.querySelector(`[data-edetail="${id}"]`).value.trim();const rec=document.querySelector(`[data-erec="${id}"]`).checked;if(ttl)mut(id,{title:ttl,detail:det||null,recurring:rec||null,streak:rec?(S.tasks.find(x=>x.id===id).streak??0):null});return;}
+  if(d.subadd){const id=d.subadd;const inp=document.querySelector(`[data-subin="${id}"]`);const v=inp.value.trim();if(!v)return;const it=S.tasks.find(x=>x.id===id);saveSubs(it,[...parseSubs(it.subs),{id:'s'+Date.now().toString(36),text:v,done:false}]);return;}
+  if(d.subdel){const[id,sid]=d.subdel.split('|');const it=S.tasks.find(x=>x.id===id);saveSubs(it,parseSubs(it.subs).filter(s=>s.id!==sid));return;}
+  if(d.sub!==undefined){const[id,sid]=d.sub.split('|');const it=S.tasks.find(x=>x.id===id);saveSubs(it,parseSubs(it.subs).map(s=>s.id===sid?{...s,done:!s.done}:s));return;}
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('[data-prog],[data-notes]');
+  if(!el)return;
+  if(el.dataset.prog)mut(el.dataset.prog,{progress:Number(el.value)||null});
+  if(el.dataset.notes!==undefined){const it=S.tasks.find(x=>x.id===el.dataset.notes);if(el.value.trim()!==(it.notes||''))mut(el.dataset.notes,{notes:el.value.trim()||null});}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('[data-subin]')){e.preventDefault();const btn=document.querySelector(`[data-subadd="${e.target.dataset.subin}"]`);if(btn)btn.click();}
+  if(e.key==='Enter'&&(e.target.id==='newTitle'||e.target.id==='newDetail')){e.preventDefault();addTask();}
+  if(e.key==='Enter'&&e.target.id==='gateIn'){e.preventDefault();$('#gateBtn').click();}
+});
+$('#addBtn').onclick=addTask;
+$('#tabWork').onclick=()=>{S.coll='work';render();};
+$('#tabPersonal').onclick=()=>{S.coll='personal';render();};
+$('#themeBtn').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';localStorage.setItem('mh-theme',S.theme);applyPrefs();};
+$('#langBtn').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';localStorage.setItem('mh-lang',S.lang);applyI18n();render();};
+$('#expBtn').onclick=e=>{e.stopPropagation();$('#expMenu').hidden=!$('#expMenu').hidden;};
+document.addEventListener('click',e=>{if(!e.target.closest('.exportmenu'))$('#expMenu').hidden=true;});
+// ---------- gate & init ----------
+async function tryCode(code){
+  localStorage.setItem('mh-code',code);
+  try{await loadRemote();return true;}
+  catch(e){return false;}
+}
+async function boot(){
+  applyPrefs();applyI18n();
+  // search box
+  const si=document.createElement('input');si.type='text';si.id='searchIn';si.style.maxWidth='150px';
+  si.placeholder=t().searchPh;si.oninput=()=>{S.search=si.value.trim();render();};
+  $('#addBtn').before(si);
+  const saved=KEY();
+  if(saved){
+    $('#gate').hidden=false;$('#app').hidden=true;
+    const ok=await tryCode(saved);
+    if(ok){enter();return;}
+    if(localStorage.getItem('mh-tasks')){loadCache();enter();return;} // offline fallback
+    $('#gateErr').textContent=t().gateErr;
+  }else{$('#gate').hidden=false;}
+}
+function enter(){
+  $('#gate').hidden=true;$('#app').hidden=false;
+  render();
+}
+$('#gateBtn').onclick=async()=>{
+  const code=$('#gateIn').value.trim();
+  if(!code)return;
+  $('#gateErr').textContent='';
+  $('#gateBtn').disabled=true;
+  const ok=await tryCode(code);
+  $('#gateBtn').disabled=false;
+  if(ok)enter();else $('#gateErr').textContent=t().gateErr;
+};
+boot();
+</script>
+</body>
+</html>
