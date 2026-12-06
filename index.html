@@ -8,11 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6f8;--card:#ffffff;--ink:#17202a;--mut:#64748b;--line:#e5e9ef;--brand:#0f766e;--brand2:#14b8a6;--ok:#0f8a5f;--okb:#e0f5ec;--warn:#b45309;--bad:#c4314b;--badb:#fde4e9;--sh:0 1px 3px rgba(15,23,42,.08);--r:14px}
+:root{--bg:#f3eee2;--card:#fffdf6;--ink:#28241b;--mut:#7c7462;--line:#e7ddc8;--brand:#0f766e;--brand2:#14b8a6;--ok:#0f8a5f;--okb:#e0f5ec;--warn:#b45309;--bad:#c4314b;--badb:#fde4e9;--sh:0 1px 3px rgba(15,23,42,.08);--r:14px}
 html[data-theme=dark]{--bg:#10151b;--card:#1a212b;--ink:#e8edf3;--mut:#8b98a9;--line:#2a3340;--brand:#2dd4bf;--brand2:#5eead4;--okb:#0d3325;--badb:#3d1420;--sh:0 1px 3px rgba(0,0,0,.4)}
 html[data-bg=sand]{--bg:#f3ecdf}html[data-theme=dark][data-bg=sand]{--bg:#1b1813}
 html[data-bg=mint]{--bg:#e2f0e7}html[data-theme=dark][data-bg=mint]{--bg:#121a16}
 html[data-bg=sky]{--bg:#e0e9f4}html[data-theme=dark][data-bg=sky]{--bg:#121822}
+.mini-prog{display:flex;align-items:center;gap:8px;margin-top:6px}
+.mini-prog .bar{flex:1;margin-top:0}
+.mini-prog .pct{font-size:11px;color:var(--mut);min-width:34px;text-align:end}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .25s}
@@ -45,6 +48,13 @@ label.chk input{width:auto}
 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .col{background:color-mix(in srgb,var(--card) 60%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-height:120px}
 .col h2{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;padding:2px 4px 10px}
+html:not([data-theme=dark]) .col[data-col=planned]{background:#fdf2df}
+html:not([data-theme=dark]) .col[data-col=active]{background:#e7f0fb}
+html:not([data-theme=dark]) .col[data-col=done]{background:#e8f6ec}
+html:not([data-theme=dark]) .col[data-col=planned] h2{color:#92600a}
+html:not([data-theme=dark]) .col[data-col=active] h2{color:#1d5fc4}
+html:not([data-theme=dark]) .col[data-col=done] h2{color:#0f8a5f}
+html:not([data-theme=dark]) .col h2 .n{background:rgba(255,255,255,.75)}
 .col h2 .n{background:var(--line);border-radius:20px;padding:0 9px;font-size:12px;color:var(--ink)}
 .task{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh)}
 .task.done{opacity:.75}
@@ -319,6 +329,7 @@ function taskHTML(item){
       <div class="txt" data-toggle="${item.id}">${item.recurring?`<span class="badge">${esc(T.dailyBadge)}</span>`:''}${line}${(!open&&dates)?dates:''}</div>
       <button data-toggle="${item.id}" style="border:0;background:none;padding:4px">${open?'▾':'▸'}</button>
     </div>
+    ${!open&&pr>0?`<div class="mini-prog"><div class="bar"><i style="width:${pr}%"></i></div><span class="pct">${pr.toLocaleString(T.locale)}%</span></div>`:''}
     ${open&&(pr>0||subs.length)?`<div class="bar"><i style="width:${pr}%"></i></div>`:''}
     ${det}
   </div>`;
@@ -347,7 +358,7 @@ function applyI18n(){
 function applyPrefs(){
   document.documentElement.dataset.theme=S.theme;
   document.documentElement.dataset.bg=S.bg||'';
-  const BGS=[{id:'',c:'#f4f6f8',cd:'#10151b'},{id:'sand',c:'#f3ecdf',cd:'#1b1813'},{id:'mint',c:'#e2f0e7',cd:'#121a16'},{id:'sky',c:'#e0e9f4',cd:'#121822'}];
+  const BGS=[{id:'',c:'#f3eee2',cd:'#10151b'},{id:'sand',c:'#f3ecdf',cd:'#1b1813'},{id:'mint',c:'#e2f0e7',cd:'#121a16'},{id:'sky',c:'#e0e9f4',cd:'#121822'}];
   $('#swatches').innerHTML=BGS.map(b=>`<button class="swatch ${S.bg===b.id?'on':''}" data-bg="${b.id}" style="background:${S.theme==='dark'?b.cd:b.c}"></button>`).join('');
 }
 // ---------- export ----------
