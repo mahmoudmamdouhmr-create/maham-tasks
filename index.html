@@ -167,7 +167,7 @@ const STR={
 ar:{title:'مهامي',subtitle:'لوحة مهام محمود',work:'شغل',personal:'شخصي',add:'ضيف',daily:'يومية',dark:'ليلي',light:'نهاري',export:'تصدير',expExcel:'Excel (CSV)',expPdf:'PDF / طباعة',expWord:'Word',newTitlePh:'عنوان المهمة…',newDetailPh:'الموضوع (اختياري)…',cols:{planned:'المهام',active:'جارية',done:'تم إنجازها'},hints:{planned:'مفيش مهام هنا.',active:'مفيش مهام شغالة.',done:'لسه مفيش حاجة خلصت.'},gateSub:'اكتب كود الدخول عشان تفتح لوحتك',gateBtn:'افتح',gateErr:'الكود غلط أو مفيش نت، جرّب تاني',save:'حفظ',cancel:'إلغاء',edit:'عدّل',del:'امسح',toActive:'لجارية',toTasks:'للمهام',toDone:'للمنجزة',confirmDone:'خلصت المهمة دي؟ هتنقل لـ «تم إنجازها».',confirmDoneBtn:'أيوه، خلصت',confirmStart:'نقل المهمة لـ «جارية»؟',confirmBack:'رجّعها؟ تاريخ الإنجاز هيتمسح.',confirmDel:'متأكد إنك عايز تمسح المهمة دي؟ مش هتقدر ترجعها.',confirmDelBtn:'امسحها',moveBtn:'انقلها',added:'اتضافت',started:'بدأت',finished:'خلصت',sameDay:'في نفس اليوم',oneDay:'في يوم واحد',twoDays:'في يومين',inDays:n=>'في '+n+' أيام',dailyBadge:'يومية',lastDone:'آخر مرة',streak1:'يوم',streak2:'يومين',streakN:n=>n+' أيام',details:'تفاصيل',progress:'نسبة الإنجاز',notes:'ملاحظات',notesPh:'اكتب ملاحظة…',subs:'البنود',subPh:'أضف بندًا…',addSub:'إضافة',subAdded:'أضيف',subDone:'خلص',autoProg:'محسوبة من البنود',expandAll:'افتح الكل',collapseAll:'اقفل الكل',syncOk:'متزامن',syncOff:'أوفلاين — هيتزامن لما النت يرجع',syncing:'بيحفظ…',saved:'اتحفظت',exported:'اتصدّرت',editTask:'عدّل المهمة',subject:'الموضوع',searchPh:'دوّر…',locale:'ar-EG'},
 en:{title:'My Tasks',subtitle:"Mahmoud's board",work:'Work',personal:'Personal',add:'Add',daily:'Daily',dark:'Dark',light:'Light',export:'Export',expExcel:'Excel (CSV)',expPdf:'PDF / Print',expWord:'Word',newTitlePh:'Task title…',newDetailPh:'Subject (optional)…',cols:{planned:'Tasks',active:'Active',done:'Done'},hints:{planned:'No tasks here yet.',active:'Nothing active right now.',done:'Nothing done yet.'},gateSub:'Enter the access code to open your board',gateBtn:'Open',gateErr:'Wrong code or no connection, try again',save:'Save',cancel:'Cancel',edit:'Edit',del:'Delete',toActive:'To Active',toTasks:'To Tasks',toDone:'To Done',confirmDone:'Done with this task? It moves to Done.',confirmDoneBtn:'Yes, done',confirmStart:'Move this task to Active?',confirmBack:'Move it back? The completion date will be cleared.',confirmDel:'Sure you want to delete this task? You cannot get it back.',confirmDelBtn:'Delete',moveBtn:'Move it',added:'Added',started:'Started',finished:'Done',sameDay:'same day',oneDay:'in 1 day',twoDays:'in 2 days',inDays:n=>'in '+n+' days',dailyBadge:'Daily',lastDone:'Last done',streak1:'1 day',streak2:'2 days',streakN:n=>n+' days',details:'Details',progress:'Progress',notes:'Notes',notesPh:'Write a note…',subs:'Items',subPh:'Add an item…',addSub:'Add',subAdded:'added',subDone:'done',autoProg:'Calculated from items',expandAll:'Expand all',collapseAll:'Collapse all',syncOk:'Synced',syncOff:'Offline — will sync when back',syncing:'Saving…',saved:'Saved',exported:'Exported',editTask:'Edit task',subject:'Subject',searchPh:'Search…',locale:'en-GB'}};
 const $=s=>document.querySelector(s);
-let S={lang:localStorage.getItem('mh-lang')||'ar',theme:localStorage.getItem('mh-theme')||'light',bg:localStorage.getItem('mh-bg')||'',coll:'work',tab:'planned',tasks:[],search:'',open:{},online:false,dirty:false};
+let S={lang:localStorage.getItem('mh-lang')||'ar',theme:localStorage.getItem('mh-theme')||'light',bg:localStorage.getItem('mh-bg')||'',coll:'work',tab:'planned',tasks:[],search:'',open:{},subEditing:null,online:false,dirty:false};
 const t=()=>STR[S.lang];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -305,7 +305,8 @@ function taskHTML(item){
     if(subs.length||true){
       subsH=`<div class="subs">${subs.map(s=>{
         const meta=(s.added_at?T.subAdded+' '+fmtDT(s.added_at):'')+(s.done&&s.done_at?(s.added_at?' · ':'')+T.subDone+' '+fmtDT(s.done_at):'');
-        return `<div class="row ${s.done?'done':''}"><input type="checkbox" data-sub="${item.id}|${s.id}" ${s.done?'checked':''}><div class="subtxt"><span>${esc(s.text)}</span>${meta?`<span class="submeta">${esc(meta)}</span>`:''}</div><button class="danger" data-subdel="${item.id}|${s.id}" style="padding:0 7px;font-size:14px">×</button></div>`;}).join('')}<div class="subadd"><input type="text" data-subin="${item.id}" placeholder="${esc(T.subPh)}"><button data-subadd="${item.id}">${esc(T.addSub)}</button></div></div>`;
+        const editing=S.subEditing===item.id+'|'+s.id;
+        return `<div class="row ${s.done?'done':''}"><input type="checkbox" data-sub="${item.id}|${s.id}" ${s.done?'checked':''}><div class="subtxt">${editing?`<input type="text" data-subeditin="${item.id}|${s.id}" value="${esc(s.text)}" autofocus style="padding:5px 9px;font-size:13px">`:`<span>${esc(s.text)}</span>${meta?`<span class="submeta">${esc(meta)}</span>`:''}`}</div>${editing?`<button data-subeditsave="${item.id}|${s.id}" style="padding:2px 10px;font-size:12px;flex:none">${esc(T.save)}</button>`:`<button data-subedit="${item.id}|${s.id}" title="${esc(T.edit)}" style="padding:0 6px;font-size:13px;border:0;background:none;color:var(--mut)">✎</button>`}<button class="danger" data-subdel="${item.id}|${s.id}" style="padding:0 7px;font-size:14px">×</button></div>`;}).join('')}<div class="subadd"><input type="text" data-subin="${item.id}" placeholder="${esc(T.subPh)}"><button data-subadd="${item.id}">${esc(T.addSub)}</button></div></div>`;
     }
     const slider=subs.length?`<span class="meta">${esc(T.autoProg)}</span>`:`<input type="range" min="0" max="100" step="5" value="${pr}" data-prog="${item.id}">`;
     det=`<div class="details">
@@ -390,20 +391,22 @@ function doExport(kind){
 }
 // ---------- events ----------
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-check],[data-toggle],[data-mv],[data-del],[data-edit],[data-esave],[data-subadd],[data-subdel],[data-sub],[data-bg],[data-tabnav],[data-exp]');
+  const el=e.target.closest('[data-check],[data-toggle],[data-mv],[data-del],[data-edit],[data-esave],[data-subadd],[data-subdel],[data-subedit],[data-subeditsave],[data-sub],[data-bg],[data-tabnav],[data-exp]');
   if(!el)return;
   const d=el.dataset;
   if(d.bg!==undefined){S.bg=d.bg;localStorage.setItem('mh-bg',S.bg);applyPrefs();return;}
   if(d.tabnav){S.tab=d.tabnav;render();return;}
   if(d.exp){$('#expMenu').hidden=true;doExport(d.exp);return;}
   if(d.check){const it=S.tasks.find(x=>x.id===d.check);if(it)askMove(it,effDone(it)?'planned':'done');return;}
-  if(d.toggle){S.open[d.toggle]=!S.open[d.toggle];render();return;}
+  if(d.toggle){const id=d.toggle;const willOpen=!S.open[id];S.open={};if(willOpen)S.open[id]=true;render();return;}
   if(d.mv){const[id,c]=d.mv.split('|');const it=S.tasks.find(x=>x.id===id);if(it)askMove(it,c);return;}
   if(d.del){const it=S.tasks.find(x=>x.id===d.del);confirmDlg(t().confirmDel,t().confirmDelBtn,true,()=>{S.tasks=S.tasks.filter(x=>x.id!==d.del);queueSync();render();});return;}
   if(d.edit){const box=document.querySelector(`[data-editbox="${d.edit}"]`);if(box)box.hidden=!box.hidden;return;}
   if(d.esave){const id=d.esave;const ttl=document.querySelector(`[data-etitle="${id}"]`).value.trim();const det=document.querySelector(`[data-edetail="${id}"]`).value.trim();const rec=document.querySelector(`[data-erec="${id}"]`).checked;if(ttl)mut(id,{title:ttl,detail:det||null,recurring:rec||null,streak:rec?(S.tasks.find(x=>x.id===id).streak??0):null});return;}
   if(d.subadd){const id=d.subadd;const inp=document.querySelector(`[data-subin="${id}"]`);const v=inp.value.trim();if(!v)return;const it=S.tasks.find(x=>x.id===id);saveSubs(it,[...parseSubs(it.subs),{id:'s'+Date.now().toString(36),text:v,done:false,added_at:new Date().toISOString()}]);return;}
-  if(d.subdel){const[id,sid]=d.subdel.split('|');const it=S.tasks.find(x=>x.id===id);saveSubs(it,parseSubs(it.subs).filter(s=>s.id!==sid));return;}
+  if(d.subedit){S.subEditing=d.subedit;render();return;}
+  if(d.subeditsave){const[id,sid]=d.subeditsave.split('|');const it=S.tasks.find(x=>x.id===id);const inp=document.querySelector(`[data-subeditin="${id}|${sid}"]`);const v=(inp?inp.value:'').trim();S.subEditing=null;if(it&&v){saveSubs(it,parseSubs(it.subs).map(s=>s.id===sid?{...s,text:v}:s));}else render();return;}
+  if(d.subdel){const[id,sid]=d.subdel.split('|');const it=S.tasks.find(x=>x.id===id);if(S.subEditing===id+'|'+sid)S.subEditing=null;saveSubs(it,parseSubs(it.subs).filter(s=>s.id!==sid));return;}
   if(d.sub!==undefined){const[id,sid]=d.sub.split('|');const it=S.tasks.find(x=>x.id===id);saveSubs(it,parseSubs(it.subs).map(s=>s.id===sid?{...s,done:!s.done,done_at:!s.done?new Date().toISOString():null}:s));return;}
 });
 document.addEventListener('change',e=>{
@@ -414,6 +417,8 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('[data-subin]')){e.preventDefault();const btn=document.querySelector(`[data-subadd="${e.target.dataset.subin}"]`);if(btn)btn.click();}
+  if(e.key==='Enter'&&e.target.matches('[data-subeditin]')){e.preventDefault();const[id,sid]=e.target.dataset.subeditin.split('|');const it=S.tasks.find(x=>x.id===id);const v=e.target.value.trim();S.subEditing=null;if(it&&v)saveSubs(it,parseSubs(it.subs).map(s=>s.id===sid?{...s,text:v}:s));else render();}
+  if(e.key==='Escape'&&e.target.matches('[data-subeditin]')){S.subEditing=null;render();}
   if(e.key==='Enter'&&(e.target.id==='newTitle'||e.target.id==='newDetail')){e.preventDefault();addTask();}
   if(e.key==='Enter'&&e.target.id==='gateIn'){e.preventDefault();$('#gateBtn').click();}
 });
