@@ -69,7 +69,7 @@ label.chk input{width:auto}
 .details{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .sec{font-size:12px;font-weight:600;color:var(--mut);display:block;margin:8px 0 4px}
 .subs .row{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
-.subtxt{flex:1;display:flex;flex-direction:column;min-width:0}
+.subtxt{flex:1;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .submeta{font-size:11px;color:var(--mut)}
 .subs .row.done span{text-decoration:line-through;color:var(--mut)}
 .subs input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
@@ -190,6 +190,7 @@ async function api(method,query,body){
 }
 async function loadRemote(){
   const rows=await api('GET','?select=*');
+  if(S.dirty)return;
   S.tasks=rows.map(r=>({...r,subs:r.subs?JSON.stringify(r.subs):null}));
   S.online=true;S.dirty=false;saveCache();
 }
@@ -240,8 +241,8 @@ function renderStatus(){
   el.className='statusline'+(S.online?'':' off');
   el.innerHTML=S.dirty?esc(T.syncing):(S.online?'<b>●</b> '+esc(T.syncOk):'<b>●</b> '+esc(T.syncOff));
 }
-setInterval(async()=>{if(S.dirty){push();}else{try{await loadRemote();render();}catch(e){S.online=false;renderStatus();}}},30000);
-document.addEventListener('visibilitychange',async()=>{if(!document.visibilityState||document.visibilityState==='visible'){try{await loadRemote();render();}catch(e){}}});
+setInterval(async()=>{if(S.dirty){push();}else{try{await loadRemote();refreshBoard();}catch(e){S.online=false;renderStatus();}}},30000);
+document.addEventListener('visibilitychange',async()=>{if(!S.dirty&&(!document.visibilityState||document.visibilityState==='visible')){try{await loadRemote();refreshBoard();}catch(e){}}});
 </script>
 <script>
 // ---------- dialogs & toast ----------
@@ -306,7 +307,7 @@ function taskHTML(item){
       subsH=`<div class="subs">${subs.map(s=>{
         const meta=(s.added_at?T.subAdded+' '+fmtDT(s.added_at):'')+(s.done&&s.done_at?(s.added_at?' · ':'')+T.subDone+' '+fmtDT(s.done_at):'');
         const editing=S.subEditing===item.id+'|'+s.id;
-        return `<div class="row ${s.done?'done':''}"><input type="checkbox" data-sub="${item.id}|${s.id}" ${s.done?'checked':''}><div class="subtxt">${editing?`<input type="text" data-subeditin="${item.id}|${s.id}" value="${esc(s.text)}" autofocus style="padding:5px 9px;font-size:13px">`:`<span>${esc(s.text)}</span>${meta?`<span class="submeta">${esc(meta)}</span>`:''}`}</div>${editing?`<button data-subeditsave="${item.id}|${s.id}" style="padding:2px 10px;font-size:12px;flex:none">${esc(T.save)}</button>`:`<button data-subedit="${item.id}|${s.id}" title="${esc(T.edit)}" style="padding:0 6px;font-size:13px;border:0;background:none;color:var(--mut)">✎</button>`}<button class="danger" data-subdel="${item.id}|${s.id}" style="padding:0 7px;font-size:14px">×</button></div>`;}).join('')}<div class="subadd"><input type="text" data-subin="${item.id}" placeholder="${esc(T.subPh)}"><button data-subadd="${item.id}">${esc(T.addSub)}</button></div></div>`;
+        return `<div class="row ${s.done?'done':''}"><input type="checkbox" data-sub="${item.id}|${s.id}" ${s.done?'checked':''}><div class="subtxt">${editing?`<input type="text" data-subeditin="${item.id}|${s.id}" value="${esc(s.text)}" aria-label="${esc(T.edit)}" style="padding:5px 9px;font-size:13px">`:`<span>${esc(s.text)}</span>${meta?`<span class="submeta">${esc(meta)}</span>`:''}`}</div>${editing?`<button data-subeditsave="${item.id}|${s.id}" style="padding:2px 10px;font-size:12px;flex:none">${esc(T.save)}</button><button data-subeditcancel="${item.id}|${s.id}" style="padding:2px 6px;font-size:12px;flex:none">${esc(T.cancel)}</button>`:`<button data-subedit="${item.id}|${s.id}" title="${esc(T.edit)}" aria-label="${esc(T.edit)}" style="padding:5px 8px;flex:none;font-size:15px;border:0;background:none;color:var(--mut)">✎</button>`}<button class="danger" data-subdel="${item.id}|${s.id}" style="padding:0 7px;font-size:14px">×</button></div>`;}).join('')}<div class="subadd"><input type="text" data-subin="${item.id}" placeholder="${esc(T.subPh)}"><button data-subadd="${item.id}">${esc(T.addSub)}</button></div></div>`;
     }
     const slider=subs.length?`<span class="meta">${esc(T.autoProg)}</span>`:`<input type="range" min="0" max="100" step="5" value="${pr}" data-prog="${item.id}">`;
     det=`<div class="details">
@@ -345,6 +346,7 @@ function taskHTML(item){
     ${det}
   </div>`;
 }
+function refreshBoard(){if(!S.subEditing)render();}
 function render(){
   const T=t();const cols=['planned','active','done'];
   const items=S.tasks.filter(i=>i.collection===S.coll).filter(i=>{
@@ -391,21 +393,22 @@ function doExport(kind){
 }
 // ---------- events ----------
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-check],[data-toggle],[data-mv],[data-del],[data-edit],[data-esave],[data-subadd],[data-subdel],[data-subedit],[data-subeditsave],[data-sub],[data-bg],[data-tabnav],[data-exp]');
+  const el=e.target.closest('[data-check],[data-toggle],[data-mv],[data-del],[data-edit],[data-esave],[data-subadd],[data-subdel],[data-subedit],[data-subeditsave],[data-subeditcancel],[data-sub],[data-bg],[data-tabnav],[data-exp]');
   if(!el)return;
   const d=el.dataset;
   if(d.bg!==undefined){S.bg=d.bg;localStorage.setItem('mh-bg',S.bg);applyPrefs();return;}
   if(d.tabnav){S.tab=d.tabnav;render();return;}
   if(d.exp){$('#expMenu').hidden=true;doExport(d.exp);return;}
   if(d.check){const it=S.tasks.find(x=>x.id===d.check);if(it)askMove(it,effDone(it)?'planned':'done');return;}
-  if(d.toggle){const id=d.toggle;const willOpen=!S.open[id];S.open={};if(willOpen)S.open[id]=true;render();return;}
+  if(d.toggle){const id=d.toggle;const willOpen=!S.open[id];S.subEditing=null;S.open={};if(willOpen)S.open[id]=true;render();return;}
   if(d.mv){const[id,c]=d.mv.split('|');const it=S.tasks.find(x=>x.id===id);if(it)askMove(it,c);return;}
   if(d.del){const it=S.tasks.find(x=>x.id===d.del);confirmDlg(t().confirmDel,t().confirmDelBtn,true,()=>{S.tasks=S.tasks.filter(x=>x.id!==d.del);queueSync();render();});return;}
   if(d.edit){const box=document.querySelector(`[data-editbox="${d.edit}"]`);if(box)box.hidden=!box.hidden;return;}
   if(d.esave){const id=d.esave;const ttl=document.querySelector(`[data-etitle="${id}"]`).value.trim();const det=document.querySelector(`[data-edetail="${id}"]`).value.trim();const rec=document.querySelector(`[data-erec="${id}"]`).checked;if(ttl)mut(id,{title:ttl,detail:det||null,recurring:rec||null,streak:rec?(S.tasks.find(x=>x.id===id).streak??0):null});return;}
   if(d.subadd){const id=d.subadd;const inp=document.querySelector(`[data-subin="${id}"]`);const v=inp.value.trim();if(!v)return;const it=S.tasks.find(x=>x.id===id);saveSubs(it,[...parseSubs(it.subs),{id:'s'+Date.now().toString(36),text:v,done:false,added_at:new Date().toISOString()}]);return;}
-  if(d.subedit){S.subEditing=d.subedit;render();return;}
-  if(d.subeditsave){const[id,sid]=d.subeditsave.split('|');const it=S.tasks.find(x=>x.id===id);const inp=document.querySelector(`[data-subeditin="${id}|${sid}"]`);const v=(inp?inp.value:'').trim();S.subEditing=null;if(it&&v){saveSubs(it,parseSubs(it.subs).map(s=>s.id===sid?{...s,text:v}:s));}else render();return;}
+  if(d.subedit){S.subEditing=d.subedit;render();document.querySelector('[data-subeditin]')?.focus();return;}
+  if(d.subeditcancel){S.subEditing=null;render();return;}
+  if(d.subeditsave){const[id,sid]=d.subeditsave.split('|');const it=S.tasks.find(x=>x.id===id);const inp=document.querySelector(`[data-subeditin="${id}|${sid}"]`);const v=inp?.value.trim();if(!v){inp?.focus();return;}S.subEditing=null;const subs=it?parseSubs(it.subs):[];const sub=subs.find(s=>s.id===sid);if(sub&&sub.text!==v)saveSubs(it,subs.map(s=>s.id===sid?{...s,text:v}:s));else render();return;}
   if(d.subdel){const[id,sid]=d.subdel.split('|');const it=S.tasks.find(x=>x.id===id);if(S.subEditing===id+'|'+sid)S.subEditing=null;saveSubs(it,parseSubs(it.subs).filter(s=>s.id!==sid));return;}
   if(d.sub!==undefined){const[id,sid]=d.sub.split('|');const it=S.tasks.find(x=>x.id===id);saveSubs(it,parseSubs(it.subs).map(s=>s.id===sid?{...s,done:!s.done,done_at:!s.done?new Date().toISOString():null}:s));return;}
 });
@@ -417,7 +420,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('[data-subin]')){e.preventDefault();const btn=document.querySelector(`[data-subadd="${e.target.dataset.subin}"]`);if(btn)btn.click();}
-  if(e.key==='Enter'&&e.target.matches('[data-subeditin]')){e.preventDefault();const[id,sid]=e.target.dataset.subeditin.split('|');const it=S.tasks.find(x=>x.id===id);const v=e.target.value.trim();S.subEditing=null;if(it&&v)saveSubs(it,parseSubs(it.subs).map(s=>s.id===sid?{...s,text:v}:s));else render();}
+  if(e.key==='Enter'&&e.target.matches('[data-subeditin]')){e.preventDefault();e.target.closest('.row').querySelector('[data-subeditsave]')?.click();}
   if(e.key==='Escape'&&e.target.matches('[data-subeditin]')){S.subEditing=null;render();}
   if(e.key==='Enter'&&(e.target.id==='newTitle'||e.target.id==='newDetail')){e.preventDefault();addTask();}
   if(e.key==='Enter'&&e.target.id==='gateIn'){e.preventDefault();$('#gateBtn').click();}
