@@ -129,6 +129,49 @@ textarea{resize:vertical;min-height:56px}
 @media print{#dailyView{display:none!important}}
 .dcard textarea{min-height:110px}
 .editbox{display:grid;gap:8px;margin-top:8px}
+/* status colors, Asana-inspired: planned blue, active amber, done green */
+:root{--c-planned:#3d84c6;--c-planned-b:#e8f1fa;--c-active:#dd8a1f;--c-active-b:#fdf0de;--c-done:#189a52;--c-done-b:#e1f5ea}
+html[data-theme=dark]{--c-planned:#6aa5e4;--c-planned-b:#17293f;--c-active:#e5a552;--c-active-b:#3a2c14;--c-done:#42bd7c;--c-done-b:#122e20}
+.col{border-top:3px solid var(--line)}
+.col[data-col=planned]{border-top-color:var(--c-planned)}
+.col[data-col=active]{border-top-color:var(--c-active)}
+.col[data-col=done]{border-top-color:var(--c-done)}
+.col[data-col=planned] h2{color:var(--c-planned)}
+.col[data-col=active] h2{color:var(--c-active)}
+.col[data-col=done] h2{color:var(--c-done)}
+.col[data-col=planned] h2 .n{background:var(--c-planned-b);color:var(--c-planned)}
+.col[data-col=active] h2 .n{background:var(--c-active-b);color:var(--c-active)}
+.col[data-col=done] h2 .n{background:var(--c-done-b);color:var(--c-done)}
+.tabnav button.on[data-tabnav=planned]{color:var(--c-planned);border-color:var(--c-planned)}
+.tabnav button.on[data-tabnav=active]{color:var(--c-active);border-color:var(--c-active)}
+.tabnav button.on[data-tabnav=done]{color:var(--c-done);border-color:var(--c-done)}
+.ltabs{display:flex;gap:6px;margin-bottom:10px}
+.ltabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;padding:8px 6px;font-weight:600;background:transparent}
+.ltabs button .n{background:var(--line);border-radius:20px;padding:0 8px;font-size:11px;color:var(--ink)}
+.ltabs button.on{background:var(--card);box-shadow:var(--sh)}
+.ltabs button.on[data-ltab=planned]{color:var(--c-planned);border-color:var(--c-planned)}
+.ltabs button.on[data-ltab=planned] .n{background:var(--c-planned-b);color:var(--c-planned)}
+.ltabs button.on[data-ltab=active]{color:var(--c-active);border-color:var(--c-active)}
+.ltabs button.on[data-ltab=active] .n{background:var(--c-active-b);color:var(--c-active)}
+.ltabs button.on[data-ltab=done]{color:var(--c-done);border-color:var(--c-done)}
+.ltabs button.on[data-ltab=done] .n{background:var(--c-done-b);color:var(--c-done)}
+.lsec[data-lsec=planned]{color:var(--c-planned)}
+.lsec[data-lsec=active]{color:var(--c-active)}
+.lsec[data-lsec=done]{color:var(--c-done)}
+.lsec[data-lsec=planned] .n{background:var(--c-planned-b);color:var(--c-planned)}
+.lsec[data-lsec=active] .n{background:var(--c-active-b);color:var(--c-active)}
+.lsec[data-lsec=done] .n{background:var(--c-done-b);color:var(--c-done)}
+.chkbtn.on{background:var(--c-done);border-color:var(--c-done)}
+.task.st-planned .bar i,.lrow.st-planned .bar i{background:var(--c-planned)}
+.task.st-active .bar i,.lrow.st-active .bar i{background:var(--c-active)}
+.task.st-done .bar i,.lrow.st-done .bar i{background:var(--c-done)}
+.qmv .qm[data-mv$='|active'],.lc.act .qm[data-mv$='|active']{border-color:var(--c-active);color:var(--c-active)}
+.qmv .qm[data-mv$='|done'],.lc.act .qm[data-mv$='|done']{border-color:var(--c-done);color:var(--c-done)}
+.qmv .qm[data-mv$='|planned'],.lc.act .qm[data-mv$='|planned']{border-color:var(--c-planned);color:var(--c-planned)}
+.viewnav{border-bottom:1px solid var(--line)}
+.viewnav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:7px 10px;margin-bottom:-1px;color:var(--mut)}
+.viewnav button:hover{border-color:transparent;color:var(--ink)}
+.viewnav button.on{background:transparent;border-color:transparent;border-bottom-color:var(--brand);box-shadow:none;color:var(--brand)}
 .gate{min-height:100vh;display:grid;place-items:center;padding:20px}
 .gate .box{background:var(--card);border-radius:20px;padding:32px 28px;max-width:360px;width:100%;text-align:center;box-shadow:var(--sh)}
 .gate h1{margin:12px 0 6px}
@@ -207,7 +250,7 @@ const STR={
 ar:{title:'مهامي',subtitle:'لوحة مهام محمود',work:'شغل',personal:'شخصي',add:'ضيف',daily:'يومية',dark:'ليلي',light:'نهاري',export:'تصدير',expExcel:'Excel (CSV)',expPdf:'PDF / طباعة',expWord:'Word',newTitlePh:'عنوان المهمة…',newDetailPh:'الموضوع (اختياري)…',cols:{planned:'المهام',active:'جارية',done:'تم إنجازها'},hints:{planned:'مفيش مهام هنا.',active:'مفيش مهام شغالة.',done:'لسه مفيش حاجة خلصت.'},gateSub:'اكتب كود الدخول عشان تفتح لوحتك',gateBtn:'افتح',gateErr:'الكود غلط أو مفيش نت، جرّب تاني',save:'حفظ',cancel:'إلغاء',edit:'عدّل',del:'امسح',toActive:'لجارية',toTasks:'للمهام',toDone:'للمنجزة',confirmDone:'خلصت المهمة دي؟ هتنقل لـ «تم إنجازها».',confirmDoneBtn:'أيوه، خلصت',confirmStart:'نقل المهمة لـ «جارية»؟',confirmBack:'رجّعها؟ تاريخ الإنجاز هيتمسح.',confirmDel:'متأكد إنك عايز تمسح المهمة دي؟ مش هتقدر ترجعها.',confirmDelBtn:'امسحها',moveBtn:'انقلها',added:'اتضافت',started:'بدأت',finished:'خلصت',sameDay:'في نفس اليوم',oneDay:'في يوم واحد',twoDays:'في يومين',inDays:n=>'في '+n+' أيام',dailyBadge:'يومية',lastDone:'آخر مرة',streak1:'يوم',streak2:'يومين',streakN:n=>n+' أيام',details:'تفاصيل',progress:'نسبة الإنجاز',notes:'ملاحظات',notesPh:'اكتب ملاحظة…',subs:'البنود',subPh:'أضف بندًا…',addSub:'إضافة',subAdded:'أضيف',subDone:'خلص',autoProg:'محسوبة من البنود',expandAll:'افتح الكل',collapseAll:'اقفل الكل',syncOk:'متزامن',syncOff:'أوفلاين — هيتزامن لما النت يرجع',syncing:'بيحفظ…',saved:'اتحفظت',exported:'اتصدّرت',editTask:'عدّل المهمة',subject:'الموضوع',searchPh:'دوّر…',dailyTab:'يومي',viewBoard:'لوحة',viewList:'قائمة',lTask:'المهمة',lDate:'التاريخ',lProg:'الإنجاز',dGoal:'أهم هدف النهارده',dGoalPh:'إيه الحاجة اللي لو خلصتها النهارده تبقى كسبان؟',dDump:'تفريغ الأفكار',dDumpPh:'اكتب أي حاجة شاغلة بالك، من غير ترتيب…',dReview:'مراجعة آخر اليوم',dReviewPh:'إيه اللي خلص؟ إيه اللي اتعلمته؟ وإيه الكسب الصغير؟',dToday:'النهارده',dPrev:'اليوم اللي فات',dNext:'اليوم الجاي',dSaved:'اتحفظ',dLocal:'بيتحفظ في المتصفح ده بس، ومش بيتزامن مع أجهزة تانية.',dError:'الحفظ ما تمش. انسخ كلامك قبل ما تقفل الصفحة.',locale:'ar-EG'},
 en:{title:'My Tasks',subtitle:"Mahmoud's board",work:'Work',personal:'Personal',add:'Add',daily:'Daily',dark:'Dark',light:'Light',export:'Export',expExcel:'Excel (CSV)',expPdf:'PDF / Print',expWord:'Word',newTitlePh:'Task title…',newDetailPh:'Subject (optional)…',cols:{planned:'Tasks',active:'Active',done:'Done'},hints:{planned:'No tasks here yet.',active:'Nothing active right now.',done:'Nothing done yet.'},gateSub:'Enter the access code to open your board',gateBtn:'Open',gateErr:'Wrong code or no connection, try again',save:'Save',cancel:'Cancel',edit:'Edit',del:'Delete',toActive:'To Active',toTasks:'To Tasks',toDone:'To Done',confirmDone:'Done with this task? It moves to Done.',confirmDoneBtn:'Yes, done',confirmStart:'Move this task to Active?',confirmBack:'Move it back? The completion date will be cleared.',confirmDel:'Sure you want to delete this task? You cannot get it back.',confirmDelBtn:'Delete',moveBtn:'Move it',added:'Added',started:'Started',finished:'Done',sameDay:'same day',oneDay:'in 1 day',twoDays:'in 2 days',inDays:n=>'in '+n+' days',dailyBadge:'Daily',lastDone:'Last done',streak1:'1 day',streak2:'2 days',streakN:n=>n+' days',details:'Details',progress:'Progress',notes:'Notes',notesPh:'Write a note…',subs:'Items',subPh:'Add an item…',addSub:'Add',subAdded:'added',subDone:'done',autoProg:'Calculated from items',expandAll:'Expand all',collapseAll:'Collapse all',syncOk:'Synced',syncOff:'Offline — will sync when back',syncing:'Saving…',saved:'Saved',exported:'Exported',editTask:'Edit task',subject:'Subject',searchPh:'Search…',dailyTab:'Daily',viewBoard:'Board',viewList:'List',lTask:'Task',lDate:'Date',lProg:'Progress',dGoal:"Today's top goal",dGoalPh:'What one thing makes today a win?',dDump:'Mind dump',dDumpPh:'Anything on your mind, unfiltered…',dReview:'Evening review',dReviewPh:'What got done? What did you learn? Any small win?',dToday:'Today',dPrev:'Previous day',dNext:'Next day',dSaved:'Saved',dLocal:'Saved in this browser only. No sync to other devices.',dError:'Could not save. Copy your text before leaving this page.',locale:'en-GB'}};
 const $=s=>document.querySelector(s);
-let S={lang:localStorage.getItem('mh-lang')||'ar',theme:localStorage.getItem('mh-theme')||'light',bg:localStorage.getItem('mh-bg')||'',coll:'work',tab:'planned',view:localStorage.getItem('mh-view')||'board',lcol:{},tasks:[],search:'',open:{},subEditing:null,online:false,dirty:false};
+let S={lang:localStorage.getItem('mh-lang')||'ar',theme:localStorage.getItem('mh-theme')||'light',bg:localStorage.getItem('mh-bg')||'',coll:'work',tab:'planned',view:localStorage.getItem('mh-view')||'board',ltab:'planned',lcol:{},tasks:[],search:'',open:{},subEditing:null,online:false,dirty:false};
 const t=()=>STR[S.lang];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -371,7 +414,7 @@ function taskHTML(item){
       </div>
     </div>`;
   }
-  return `<div class="task ${done?'done':''}" data-id="${item.id}">
+  return `<div class="task st-${cur} ${done?'done':''}" data-id="${item.id}">
     <div class="thead">
       <button class="chkbtn ${done?'on':''}" data-check="${item.id}">${done?'✓':''}</button>
       <div class="txt" data-toggle="${item.id}">${item.recurring?`<span class="badge">${esc(T.dailyBadge)}</span>`:''}${line}${(!open&&dates)?dates:''}</div>
@@ -415,7 +458,7 @@ function renderList(byCol){
     const ttl=(item.title||'').trim(),subj=(item.detail||'').trim();
     let name=`<b>${esc(ttl||subj)}</b>`;
     if(ttl&&subj&&subj!==ttl)name+=`<span class="subj">${esc(subj.startsWith(ttl)?subj.slice(ttl.length).trim():subj)}</span>`;
-    return `<div class="lrow ${done?'done':''}" data-id="${item.id}">
+    return `<div class="lrow st-${cur} ${done?'done':''}" data-id="${item.id}">
       <button class="chkbtn ${done?'on':''}" data-check="${item.id}">${done?'✓':''}</button>
       <div class="lc name" data-toggle="${item.id}">${item.recurring?`<span class="badge">${esc(T.dailyBadge)}</span>`:''}${name}</div>
       <span class="lc date">${esc(listDate(item))}</span>
@@ -427,11 +470,11 @@ function renderList(byCol){
       </span>
     </div>${S.open[item.id]?`<div class="lopen">${taskHTML(item)}</div>`:''}`;
   };
-  $('#listView').innerHTML=`<div class="ltable"><div class="lscroll">
+  const larr=byCol[S.ltab]||[];
+  $('#listView').innerHTML=`<div class="ltabs">${cols.map(c=>`<button class="${S.ltab===c?'on':''}" data-ltab="${c}">${T.cols[c]}<span class="n">${byCol[c].length.toLocaleString(T.locale)}</span></button>`).join('')}</div>
+  <div class="ltable"><div class="lscroll">
     <div class="lrow lhead"><span style="width:22px;flex:none"></span><span class="lc name">${esc(T.lTask)}</span><span class="lc date">${esc(T.lDate)}</span><span class="lc prog">${esc(T.lProg)}</span><span class="lc act"></span></div>
-    ${cols.map(c=>{const arr=byCol[c];const cl=S.lcol[c];
-      return `<button class="lsec" data-lsec="${c}"><span class="chev">${cl?'▸':'▾'}</span>${T.cols[c]}<span class="n">${arr.length.toLocaleString(T.locale)}</span></button>${cl?'':(arr.length?arr.map(row).join(''):`<div class="lempty">${T.hints[c]}</div>`)}`;
-    }).join('')}
+    ${larr.length?larr.map(row).join(''):`<div class="lempty">${T.hints[S.ltab]}</div>`}
   </div></div>`;
 }
 function render(){
@@ -501,9 +544,10 @@ function doExport(kind){
 }
 // ---------- events ----------
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-check],[data-toggle],[data-mv],[data-del],[data-edit],[data-esave],[data-subadd],[data-subdel],[data-subedit],[data-subeditsave],[data-subeditcancel],[data-sub],[data-bg],[data-tabnav],[data-exp],[data-jnav],[data-jtoday],[data-lsec]');
+  const el=e.target.closest('[data-check],[data-toggle],[data-mv],[data-del],[data-edit],[data-esave],[data-subadd],[data-subdel],[data-subedit],[data-subeditsave],[data-subeditcancel],[data-sub],[data-bg],[data-tabnav],[data-ltab],[data-exp],[data-jnav],[data-jtoday],[data-lsec]');
   if(!el)return;
   const d=el.dataset;
+  if(d.ltab){S.ltab=d.ltab;render();return;}
   if(d.lsec){S.lcol[d.lsec]=!S.lcol[d.lsec];render();return;}
   if(d.bg!==undefined){S.bg=d.bg;localStorage.setItem('mh-bg',S.bg);applyPrefs();return;}
   if(d.tabnav){S.tab=d.tabnav;render();return;}
