@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>حاسبة التخزين | Storage Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f5;--card:#ffffff;--ink:#222222;--mut:#707579;--line:#e4e4e7;--brand:#3390ec;--brand2:#5aabf0;--ok:#0f8a5f;--okb:#e0f5ec;--warn:#b45309;--bad:#c4314b;--badb:#fde4e9;--sh:0 1px 2px rgba(0,0,0,.06);--r:14px}
+html[data-theme=dark]{--bg:#0e1621;--card:#17212b;--ink:#f1f1f1;--mut:#7f91a4;--line:#242f3d;--brand:#5288c1;--brand2:#6b9fd4;--okb:#1b3327;--badb:#3d1420;--sh:0 1px 2px rgba(0,0,0,.3)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .25s;font-size:15px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;box-shadow:var(--sh)}
+h1{font-size:22px;font-weight:700}
+.sub{color:var(--mut);font-size:13px}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:14px;transition:.15s}
+button:hover{border-color:var(--brand)}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.pri:hover{background:var(--brand2)}
+input,select{font-family:inherit;font-size:15px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+input:focus{outline:2px solid var(--brand2);border-color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card h2{font-size:14px;color:var(--mut);margin-bottom:10px;font-weight:600}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px;font-weight:600}
+.stepper{display:flex;gap:8px;align-items:stretch}
+.stepper button{flex:none;width:46px;font-size:20px;font-weight:700;padding:0;user-select:none;-webkit-user-select:none}
+.stepper input{text-align:center;font-size:17px;font-weight:600}
+.group{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.group .grow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.group .gsub{font-size:12px;color:var(--ok);margin-top:8px;font-weight:600;min-height:18px}
+.group .ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.group .ghead .t{font-size:13px;font-weight:700;color:var(--mut)}
+button.rm{border:none;background:transparent;color:var(--bad);font-size:13px;padding:2px 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{font-size:12px;padding:4px 10px;border-radius:16px;color:var(--brand);border-color:var(--brand);background:transparent}
+.chips button:hover{background:var(--brand);color:#fff}
+.result{text-align:center;padding:22px 14px}
+.result .big{font-size:46px;font-weight:700;color:var(--brand);line-height:1.1}
+.result .unit{font-size:18px;color:var(--mut);font-weight:600}
+.result .row2{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mut)}
+.result .row2 b{color:var(--ink);font-weight:700}
+.formula{font-size:12px;color:var(--mut);text-align:center;margin-top:6px;direction:ltr}
+.linkbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.linkbar a{color:var(--brand);font-size:13px;text-decoration:none;font-weight:600}
+.linkbar a:hover{text-decoration:underline}
+@media (max-width:480px){
+  .group .grow{grid-template-columns:1fr}
+  .result .big{font-size:38px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">TB</div>
+      <div>
+        <h1>حاسبة التخزين</h1>
+        <div class="sub">مساحة تسجيل الكاميرات</div>
+      </div>
+    </div>
+    <button id="themeBtn" title="الوضع الليلي">🌙</button>
+  </header>
+
+  <div class="linkbar">
+    <a href="index.html">← صفحة المهام</a>
+  </div>
+
+  <div class="card">
+    <h2>المدخلات</h2>
+    <div class="fld">
+      <label>عدد أيام التسجيل</label>
+      <div class="stepper">
+        <button type="button" data-step="days" data-d="-1">−</button>
+        <input id="days" type="number" inputmode="numeric" min="1" step="1" value="30">
+        <button type="button" data-step="days" data-d="1">+</button>
+      </div>
+    </div>
+    <div id="groups"></div>
+    <button type="button" id="addGroup" class="pri" style="width:100%">+ أضف مجموعة كاميرات</button>
+  </div>
+
+  <div class="card result">
+    <h2>المساحة المطلوبة</h2>
+    <div><span class="big" id="tb">0</span> <span class="unit">TB</span></div>
+    <div class="row2">
+      <span><b id="gb">0</b> GB</span>
+      <span><b id="perday">0</b> GB في اليوم</span>
+      <span><b id="totalbr">0</b> Mbps إجمالي</span>
+    </div>
+    <div class="formula">Storage (TB) = Bitrate (Mbps) × Cameras × 86,400 × Days ÷ (8 × 1,000,000)</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var daysEl=$('days'),groupsEl=$('groups'),tbEl=$('tb'),gbEl=$('gb'),perdayEl=$('perday'),totalbrEl=$('totalbr');
+  var PRESETS=[2,4,6,8,12];
+  var state={days:30,groups:[{b:4,c:8}]};
+  try{var s=JSON.parse(localStorage.getItem('maham-calc')||'null');if(s&&s.days>0&&Array.isArray(s.groups)&&s.groups.length)state=s;}catch(e){}
+
+  function num(v){var n=parseFloat(v);return isFinite(n)&&n>0?n:0}
+  function fmt(n,d){if(!isFinite(n))n=0;return n.toLocaleString('en-US',{maximumFractionDigits:(d==null?2:d)})}
+
+  /* theme */
+  var themeBtn=$('themeBtn');
+  function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('maham-calc-theme',t);themeBtn.textContent=t==='dark'?'☀️':'🌙'}
+  themeBtn.onclick=function(){setTheme(document.documentElement.dataset.theme==='dark'?'':'dark')};
+  setTheme(localStorage.getItem('maham-calc-theme')||'');
+
+  function save(){try{localStorage.setItem('maham-calc',JSON.stringify(state))}catch(e){}}
+
+  function calc(){
+    var days=num(daysEl.value);
+    var sumBC=0;
+    var rows=groupsEl.querySelectorAll('.group');
+    for(var i=0;i<rows.length;i++){
+      var b=num(rows[i].querySelector('.in-b').value);
+      var c=num(rows[i].querySelector('.in-c').value);
+      sumBC+=b*c;
+      rows[i].querySelector('.gsub').textContent=(b&&c&&days)?('= '+fmt(b*c*86400*days/8e6)+' TB'):'';
+    }
+    var tb=sumBC*86400*days/8e6;
+    tbEl.textContent=fmt(tb);
+    gbEl.textContent=fmt(tb*1000,0);
+    perdayEl.textContent=fmt(days?tb*1000/days:0,1);
+    totalbrEl.textContent=fmt(sumBC,1);
+    save();
+  }
+
+  function idxOf(div){return Array.prototype.indexOf.call(groupsEl.children,div)}
+
+  function makeGroup(g,idx){
+    var div=document.createElement('div');
+    div.className='group';
+    var head=document.createElement('div');head.className='ghead';
+    var t=document.createElement('span');t.className='t';t.textContent='مجموعة '+(idx+1);
+    var rm=document.createElement('button');rm.type='button';rm.className='rm';rm.textContent='حذف';
+    rm.onclick=function(){var i=idxOf(div);div.remove();if(i>-1)state.groups.splice(i,1);renumber();calc()};
+    head.appendChild(t);head.appendChild(rm);
+    var grow=document.createElement('div');grow.className='grow';
+    var f1=document.createElement('div');f1.className='fld';
+    var l1=document.createElement('label');l1.textContent='البِت ريت لكل كاميرا (Mbps)';
+    var inB=document.createElement('input');inB.type='number';inB.className='in-b';inB.inputMode='decimal';inB.min='0';inB.step='0.5';inB.value=g.b;
+    inB.addEventListener('input',function(){var i=idxOf(div);if(i>-1)state.groups[i].b=inB.value;calc()});
+    f1.appendChild(l1);f1.appendChild(inB);
+    var f2=document.createElement('div');f2.className='fld';
+    var l2=document.createElement('label');l2.textContent='عدد الكاميرات';
+    var st=document.createElement('div');st.className='stepper';
+    var bm=document.createElement('button');bm.type='button';bm.textContent='−';
+    var inC=document.createElement('input');inC.type='number';inC.className='in-c';inC.inputMode='numeric';inC.min='0';inC.step='1';inC.value=g.c;
+    var bp=document.createElement('button');bp.type='button';bp.textContent='+';
+    bm.onclick=function(){inC.value=Math.max(0,num(inC.value)-1);inC.dispatchEvent(new Event('input'))};
+    bp.onclick=function(){inC.value=num(inC.value)+1;inC.dispatchEvent(new Event('input'))};
+    inC.addEventListener('input',function(){var i=idxOf(div);if(i>-1)state.groups[i].c=inC.value;calc()});
+    st.appendChild(bm);st.appendChild(inC);st.appendChild(bp);
+    f2.appendChild(l2);f2.appendChild(st);
+    grow.appendChild(f1);grow.appendChild(f2);
+    var chips=document.createElement('div');chips.className='chips';
+    PRESETS.forEach(function(p){
+      var ch=document.createElement('button');ch.type='button';ch.textContent=p+' Mbps';
+      ch.onclick=function(){inB.value=p;inB.dispatchEvent(new Event('input'))};
+      chips.appendChild(ch);
+    });
+    var sub=document.createElement('div');sub.className='gsub';
+    div.appendChild(head);div.appendChild(grow);div.appendChild(chips);div.appendChild(sub);
+    return div;
+  }
+
+  function renumber(){
+    var rows=groupsEl.querySelectorAll('.group');
+    for(var i=0;i<rows.length;i++)rows[i].querySelector('.ghead .t').textContent='مجموعة '+(i+1);
+  }
+
+  function render(){
+    groupsEl.innerHTML='';
+    state.groups.forEach(function(g,i){groupsEl.appendChild(makeGroup(g,i))});
+    daysEl.value=state.days;
+    calc();
+  }
+
+  daysEl.addEventListener('input',function(){state.days=daysEl.value;calc()});
+  document.querySelectorAll('[data-step=days]').forEach(function(b){
+    b.onclick=function(){
+      var v=num(daysEl.value)+parseInt(b.dataset.d,10);
+      daysEl.value=Math.max(1,v);
+      daysEl.dispatchEvent(new Event('input'));
+    };
+  });
+  $('addGroup').onclick=function(){
+    state.groups.push({b:4,c:1});
+    render();
+    var rows=groupsEl.querySelectorAll('.group .in-b');
+    rows[rows.length-1].focus();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
